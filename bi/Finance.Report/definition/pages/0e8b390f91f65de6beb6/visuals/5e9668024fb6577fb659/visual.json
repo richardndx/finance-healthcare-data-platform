@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "5e9668024fb6577fb659",
+  "position": {
+    "x": 642,
+    "y": 560,
+    "z": 1202,
+    "width": 626,
+    "height": 139,
+    "tabOrder": 1202
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Scenario"
+                    }
+                  },
+                  "Property": "Scenario gross profit"
+                }
+              },
+              "queryRef": "Scenario.Scenario gross profit",
+              "nativeQueryRef": "Scenario gross profit"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Gross profit sensitivity per $1B sales'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

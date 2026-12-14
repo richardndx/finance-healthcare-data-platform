@@ -1,0 +1,9 @@
+fiscal_year,quarter,gross_profit_effect_usd,available_date,source_url,reason
+2024,4,0,2025-03-04,https://corporate.target.com/press/release/2025/03/target-corporation-reports-fourth-quarter-and-full-year-2024-earnings,No recognized tariff refund reported for this quarter; adjustment scope is tariff refunds only
+2025,1,0,2025-05-21,https://corporate.target.com/press/release/2025/05/target-corporation-reports-first-quarter-earnings,No recognized tariff refund reported for this quarter; adjustment scope is tariff refunds only
+2025,2,0,2025-08-20,https://corporate.target.com/press/release/2025/08/target-corporation-reports-second-quarter-earnings,No recognized tariff refund reported for this quarter; adjustment scope is tariff refunds only
+2025,3,0,2025-11-19,https://corporate.target.com/press/release/2025/11/target-corporation-reports-third-quarter-earnings,No recognized tariff refund reported for this quarter; adjustment scope is tariff refunds only
+2025,4,0,2026-03-03,https://corporate.target.com/press/release/2026/03/target-corporation-reports-fourth-quarter-and-full-year-2025-earnings,No recognized tariff refund reported for this quarter; adjustment scope is tariff refunds only
+2026,1,0,2026-05-20,https://corporate.target.com/press/release/2026/05/target-corporation-reports-first-quarter-earnings,No recognized tariff refund reported for this quarter; adjustment scope is tariff refunds only
+2026,2,994000000,2026-08-19,https://corporate.target.com/press/release/2026/08/target-corporation-reports-second-quarter-earnings,Tariff refund credited to cost of sales
+2026,3,301000000,2026-11-18,https://corporate.target.com/press/release/2026/11/target-corporation-reports-third-quarter-earnings,Tariff refund credited to cost of sales

@@ -1,0 +1,47 @@
+name: Publish fixture lineage
+on: workflow_dispatch
+permissions: {}
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: portfolio
+          POSTGRES_USER: portfolio_owner
+          POSTGRES_PASSWORD: local_demo
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://portfolio_owner:local_demo@localhost:5432/portfolio
+      DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          cp dbt_demo/profiles.yml.example dbt_demo/profiles.yml
+          python pipeline.py target-eight
+          python pipeline.py albany
+          dbt build --project-dir dbt_demo --profiles-dir dbt_demo
+          dbt docs generate --static --project-dir dbt_demo --profiles-dir dbt_demo
+          mkdir site
+          cp dbt_demo/target/static_index.html site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v4

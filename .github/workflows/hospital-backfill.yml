@@ -1,0 +1,35 @@
+name: Hospital backfill
+on:
+  workflow_dispatch:
+    inputs:
+      facility:
+        description: NY permanent facility identifier
+        required: true
+        default: '4'
+      year:
+        description: First discharge year of the two-year comparison
+        required: true
+        default: '2016'
+permissions:
+  contents: read
+concurrency:
+  group: hospital-${{ inputs.facility }}-${{ inputs.year }}
+  cancel-in-progress: false
+jobs:
+  backfill:
+    environment: warehouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SODA_TOKEN: ${{ secrets.SODA_TOKEN }}
+      FACILITY: ${{ inputs.facility }}
+      PRIOR_YEAR: ${{ inputs.year }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python pipeline.py hospital --facility "$FACILITY" --prior-year "$PRIOR_YEAR"

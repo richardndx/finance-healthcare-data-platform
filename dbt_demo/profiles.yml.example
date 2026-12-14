@@ -1,0 +1,16 @@
+portfolio_demo:
+  target: dev
+  outputs:
+    dev: &postgres
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'portfolio_owner') }}"
+      password: "{{ env_var('DBT_PG_PASSWORD', 'local_demo') }}"
+      dbname: "{{ env_var('PGDATABASE', 'portfolio') }}"
+      schema: dbt_demo
+      threads: 1
+      sslmode: "{{ env_var('PGSSLMODE', 'prefer') }}"
+    ci:
+      <<: *postgres
+      schema: dbt_ci

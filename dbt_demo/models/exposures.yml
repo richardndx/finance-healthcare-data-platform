@@ -1,0 +1,11 @@
+version: 2
+exposures:
+  - name: portfolio_power_bi
+    type: dashboard
+    maturity: low
+    description: Portfolio report with an imported release snapshot for reproducible offline review.
+    depends_on:
+      - ref('finance_review')
+      - ref('fct_hospital_cost_bridge')
+    owner:
+      name: Richard Dang

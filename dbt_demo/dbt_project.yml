@@ -1,0 +1,9 @@
+name: portfolio_demo
+version: '1.0.0'
+config-version: 2
+profile: portfolio_demo
+model-paths: ['models']
+test-paths: ['tests']
+models:
+  portfolio_demo:
+    +materialized: view

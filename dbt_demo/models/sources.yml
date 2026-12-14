@@ -1,0 +1,29 @@
+version: 2
+sources:
+  - name: approved
+    schema: published
+    tables:
+      - name: target_metrics
+      - name: hospital_bridge
+      - name: hospital_releases
+  - name: raw
+    schema: raw
+    tables:
+      - name: sparcs_batches
+  - name: curated
+    schema: curated
+    tables:
+      - name: sparcs_groups
+models:
+  - name: finance_contract
+    description: 'Thin documented interface to approved quarterly data; no duplicate calculation.'
+    columns:
+      - name: fiscal_quarter_key
+        data_tests: [unique, not_null]
+      - name: release_id
+        data_tests: [not_null]
+  - name: finance_review
+    description: 'Quarterly Power BI import model.'
+    columns:
+      - name: fiscal_quarter_key
+        data_tests: [unique, not_null]

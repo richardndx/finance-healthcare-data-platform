@@ -1,0 +1,9 @@
+fiscal_year,quarter,period_start,period_end,sales,cost,operating,control_url,control_available_date
+2024,4,2024-11-03,2025-02-01,30915000000,22802000000,1467000000,https://corporate.target.com/press/release/2025/03/target-corporation-reports-fourth-quarter-and-full-year-2024-earnings,2025-03-04
+2025,1,2025-02-02,2025-05-03,23846000000,17128000000,1472000000,https://corporate.target.com/press/release/2025/05/target-corporation-reports-first-quarter-earnings,2025-05-21
+2025,2,2025-05-04,2025-08-02,25211000000,17903000000,1317000000,https://corporate.target.com/press/release/2025/08/target-corporation-reports-second-quarter-earnings,2025-08-20
+2025,3,2025-08-03,2025-11-01,25270000000,18137000000,948000000,https://corporate.target.com/press/release/2025/11/target-corporation-reports-third-quarter-earnings,2025-11-19
+2025,4,2025-11-02,2026-01-31,30453000000,22343000000,1380000000,https://corporate.target.com/press/release/2026/03/target-corporation-reports-fourth-quarter-and-full-year-2025-earnings,2026-03-03
+2026,1,2026-02-01,2026-05-02,25443000000,18061000000,1135000000,https://corporate.target.com/press/release/2026/05/target-corporation-reports-first-quarter-earnings,2026-05-20
+2026,2,2026-05-03,2026-08-01,26539000000,17603000000,2560000000,https://corporate.target.com/press/release/2026/08/target-corporation-reports-second-quarter-earnings,2026-08-19
+2026,3,2026-08-02,2026-10-31,27067000000,18808000000,1672000000,https://corporate.target.com/press/release/2026/11/target-corporation-reports-third-quarter-earnings,2026-11-18
