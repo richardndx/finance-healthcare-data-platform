@@ -1,0 +1,13 @@
+.env
+.venv/
+.dbtvenv/
+__pycache__/
+raw/
+work/
+dbt_demo/profiles.yml
+dbt_demo/target/
+dbt_demo/logs/
+.pytest_cache/
+.ruff_cache/
+dbt_demo/.user.yml
+*.pyc
