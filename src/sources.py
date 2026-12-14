@@ -109,14 +109,24 @@ def filing_controls(html):
     return controls
 
 
-def select_components(payload, metric, start, end, cutoff, filings, quarter):
+def index_facts(payload, cutoff, filings):
+    """Group eligible SEC facts once per release, retaining amendments for comparison."""
+    gaap = payload["facts"]["us-gaap"]
+    index = {}
+    for metric, tags in TAGS.items():
+        spans = defaultdict(list)
+        for tag in tags:
+            for fact in gaap.get(tag, {}).get("units", {}).get("USD", []):
+                if (fact.get("accn") in filings and fact.get("start")
+                        and fact["filed"] <= cutoff):
+                    spans[fact["start"], fact["end"]].append(dict(fact, tag=tag))
+        index[metric] = dict(spans)
+    return index
+
+
+def select_components(index, metric, start, end, quarter):
     """Prefer a direct quarter. Otherwise require exact FY and fiscal-start-matched 9M."""
-    by_span = defaultdict(list)
-    for tag in TAGS[metric]:
-        data = payload["facts"]["us-gaap"].get(tag, {}).get("units", {}).get("USD", [])
-        for x in data:
-            if x.get("accn") in filings and x.get("start") and x["filed"] <= cutoff:
-                by_span[x["start"], x["end"]].append(dict(x, tag=tag))
+    by_span = index[metric]
 
     def choose(span):
         candidates = by_span[span]
@@ -202,6 +212,7 @@ def sec_draft(controls_csv, cutoff, directory, snapshot=None):
         {tag for tags in TAGS.values() for tag in tags},
     )
     (directory / "facts.json").write_text(json.dumps(source, sort_keys=True))
+    fact_index = index_facts(source, cutoff, filings)
     cache, review = {}, []
     for period in target.read(controls_csv):
         year, q = int(period["fiscal_year"]), int(period["quarter"])
@@ -216,16 +227,13 @@ def sec_draft(controls_csv, cutoff, directory, snapshot=None):
             or period["control_available_date"] > cutoff
         ):
             raise ValueError("Missing source or quarter control unavailable at cutoff")
-        date.fromisoformat(period["control_available_date"])
         for metric in TAGS:
             parts = select_components(
-                source,
+                fact_index,
                 metric,
                 period["period_start"],
                 period["period_end"],
-                cutoff,
-                filings,
-                int(period["quarter"]),
+                q,
             )
             for sign, x in parts:
                 acc = x["accn"]

@@ -23,7 +23,7 @@ models:
       - name: release_id
         data_tests: [not_null]
   - name: finance_review
-    description: 'Quarterly Power BI import model.'
+    description: 'Quarterly reported and adjusted gross profit in dollars and as a share of sales.'
     columns:
       - name: fiscal_quarter_key
         data_tests: [unique, not_null]
