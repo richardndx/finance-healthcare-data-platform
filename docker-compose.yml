@@ -28,6 +28,6 @@ services:
       - ./inputs:/app/inputs:ro
       - ./work:/app/work
       - ./raw:/app/raw
-    command: ["sh","-ec","python pipeline.py albany && python pipeline.py target-eight && dbt build --project-dir dbt_demo --profiles-dir dbt_demo"]
+    command: ["sh","-ec","python src/pipeline.py albany && python src/pipeline.py target-eight && dbt build --project-dir dbt --profiles-dir dbt"]
 volumes:
   warehouse:

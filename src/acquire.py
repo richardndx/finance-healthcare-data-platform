@@ -1,4 +1,4 @@
-"""Download public SEC data into immutable local snapshots; no publication."""
+"""Download public SEC data into immutable local snapshots."""
 import argparse, hashlib, json, os, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 import requests
 from dotenv import load_dotenv
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 load_dotenv(ROOT/'.env')
 
 def download(url, dest):

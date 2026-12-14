@@ -4,5 +4,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN cp dbt_demo/profiles.yml.example dbt_demo/profiles.yml
-CMD ["python","pipeline.py","demo"]
+RUN cp dbt/profiles.yml.example dbt/profiles.yml
+CMD ["python","src/pipeline.py","demo"]

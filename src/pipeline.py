@@ -1,4 +1,4 @@
-"""Portfolio command-line entry point. Run --help for source, replay and demo commands."""
+"""Run archived releases, live hospital imports and synthetic pipeline checks."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ import facility
 import sources
 import target
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def demo_rows():
@@ -90,7 +90,7 @@ def certify_target(directory, adjustments, cutoff):
     subprocess.run(
         [
             sys.executable,
-            str(ROOT / "target.py"),
+            str(ROOT / "src/target.py"),
             str(directory / "facts.json"),
             "--review",
             str(directory / "review.csv"),
@@ -104,7 +104,7 @@ def certify_target(directory, adjustments, cutoff):
         check=True,
     )
     subprocess.run(
-        [sys.executable, str(ROOT / "publish.py"), "target", str(approved)], check=True
+        [sys.executable, str(ROOT / "src/publish.py"), "target", str(approved)], check=True
     )
 
 

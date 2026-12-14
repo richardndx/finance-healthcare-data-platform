@@ -142,7 +142,7 @@ class WarehouseTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(pipeline.ROOT / "publish.py"),
+                    str(pipeline.ROOT / "src/publish.py"),
                     "target",
                     str(path / "changed.csv"),
                     "--inject",

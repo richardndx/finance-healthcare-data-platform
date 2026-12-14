@@ -2,9 +2,9 @@
 .git
 .venv
 **/__pycache__
-dbt_demo/profiles.yml
-dbt_demo/.user.yml
-dbt_demo/target
-dbt_demo/logs
+dbt/profiles.yml
+dbt/.user.yml
+dbt/target
+dbt/logs
 raw
 work

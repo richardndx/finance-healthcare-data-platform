@@ -32,4 +32,4 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python pipeline.py hospital --facility "$FACILITY" --prior-year "$PRIOR_YEAR"
+      - run: python src/pipeline.py hospital --facility "$FACILITY" --prior-year "$PRIOR_YEAR"

@@ -3,7 +3,7 @@ exposures:
   - name: portfolio_power_bi
     type: dashboard
     maturity: low
-    description: Portfolio report with an imported release snapshot for reproducible offline review.
+    description: Power BI snapshot of Target gross margins and inpatient cost changes by diagnosis and severity.
     depends_on:
       - ref('finance_review')
       - ref('fct_hospital_cost_bridge')

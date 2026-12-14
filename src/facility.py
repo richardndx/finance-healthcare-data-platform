@@ -1,4 +1,4 @@
-"""Ingest, validate, compare independent bridge implementations, then promote."""
+"""Validate SPARCS rows and reconcile SQL and Python cost bridges before publication."""
 
 import hashlib
 import json
@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from hospital import bridge
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class Group(BaseModel):
@@ -103,9 +103,9 @@ def ingest(rows, facility, year, inject=False):
                 "select to_regclass('audit.hospital_schema_v1')"
             ).fetchone()[0]:
                 for filename in ("schema.sql", "bridge.sql"):
-                    ddl = (ROOT / "platform_sql" / filename).read_text()
+                    ddl = (ROOT / "sql/hospital" / filename).read_text()
                     if filename == "bridge.sql":
-                        macro = (ROOT / "dbt_demo/macros/bridge_query.sql").read_text()
+                        macro = (ROOT / "dbt/macros/bridge_query.sql").read_text()
                         ddl = (
                             Environment(undefined=StrictUndefined)
                             .from_string(macro + ddl)

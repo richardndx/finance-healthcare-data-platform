@@ -1,4 +1,4 @@
-"""Source adapters. Preserve original Socrata rows and SEC filing provenance."""
+"""Fetch Socrata records and preserve SEC filing provenance."""
 
 from collections import defaultdict
 from datetime import date, timedelta

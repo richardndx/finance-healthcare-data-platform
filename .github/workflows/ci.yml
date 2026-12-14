@@ -27,13 +27,13 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt pytest ruff
       - run: ruff check --select E9,F63,F7,F82 .
-      - run: cp dbt_demo/profiles.yml.example dbt_demo/profiles.yml
-      - run: python pipeline.py demo
+      - run: cp dbt/profiles.yml.example dbt/profiles.yml
+      - run: python src/pipeline.py demo
       - run: python -m pytest -q
-      - run: python pipeline.py albany && python pipeline.py target-eight
-      - run: dbt build --project-dir dbt_demo --profiles-dir dbt_demo --target ci
-      - run: dbt docs generate --static --project-dir dbt_demo --profiles-dir dbt_demo --target ci
+      - run: python src/pipeline.py albany && python src/pipeline.py target-eight
+      - run: dbt build --project-dir dbt --profiles-dir dbt --target ci
+      - run: dbt docs generate --static --project-dir dbt --profiles-dir dbt --target ci
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-lineage
-          path: dbt_demo/target/static_index.html
+          path: dbt/target/static_index.html
