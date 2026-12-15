@@ -10,7 +10,7 @@ Estimated inpatient cost fell **$3.08 million**, from $25.03 million across 2,53
 | Groups entering or exiting the observed cohort | −$858,851 |
 | Total, independently rounded | **−$3,079,307** |
 
-**Decision.** Review heart failure (APR-DRG 194) and septicemia/disseminated infections (720) with the cost-accounting team before using the decrease in a forecast. Their matched-group unit-cost effects were approximately −$229,000 and −$197,000. Check changes in reported costs, service patterns, and coding. The separate $859,000 coverage effect reflects which groups appeared in each year. Treat its persistence as a separate planning assumption.
+**Budget recommendation.** Review heart failure (APR-DRG 194) and septicemia (720) with cost accounting. Lower unit costs in those groups explain $229,000 and $197,000 of the decline, respectively. Check coding and service changes before projecting savings.
 
 ## Why the sample matters
 

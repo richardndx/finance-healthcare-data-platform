@@ -77,7 +77,7 @@ def check_target(db):
 
     q3 = next(r for r in rows if (r["fiscal_year"], r["quarter"]) == (2026, 3))
     bps = q3["ex_current_adjustment_yoy_bps"]
-    with ZipFile(ROOT / "docs/Planning.xlsx") as book:
+    with ZipFile(ROOT / "docs/reports/Margin_Planning.xlsx") as book:
         sheet = ElementTree.fromstring(book.read("xl/worksheets/sheet1.xml"))
     for column, share in zip("BCD", map(Decimal, ("0", "0.5", "1"))):
 
