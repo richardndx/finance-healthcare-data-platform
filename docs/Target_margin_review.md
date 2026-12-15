@@ -1,4 +1,4 @@
-# Target | How much of the Q3 FY2026 margin improvement belongs in the plan?
+# Target | Q3 FY2026 gross margin review
 
 **Recommendation.** Exclude the $301 million tariff refund from the recurring gross-margin baseline. Evaluate the remaining improvement against the next quarter's merchandising disclosures before carrying it into the forecast.
 
@@ -13,7 +13,7 @@ On unrounded inputs, reported gross margin improved by about **229 basis points*
 
 ## Planning sensitivity
 
-The [workbook](Planning.xlsx) applies the unrounded margin change to $1 billion of assumed comparable sales. The amounts below are scenarios for the planning discussion. Use a comparable seasonal baseline for an actual forecast.
+The [workbook](reports/Margin_Planning.xlsx) applies the unrounded margin change to $1 billion of assumed comparable sales. Use a seasonally comparable baseline for the forecast.
 
 | Share of adjusted improvement retained | Additional gross profit |
 |---|---:|
