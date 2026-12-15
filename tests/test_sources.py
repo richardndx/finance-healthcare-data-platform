@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import facility
 import pipeline
-import sources
-from sec_state import companyfacts
+from ingestion import sources
+from ingestion.sec_state import companyfacts
+from warehouse import facility
 
 
 class SourceTests(unittest.TestCase):
@@ -58,8 +58,11 @@ class SourceTests(unittest.TestCase):
     def test_fact_index_filters_and_preserves_conflicts(self):
         start, end = "2025-02-02", "2025-05-03"
         base = dict(start=start, end=end, accn="a", filed="2025-05-20", val=50)
-        rows = [base, dict(base, accn="excluded", val=75),
-                dict(base, filed="2025-06-01", val=80)]
+        rows = [
+            base,
+            dict(base, accn="excluded", val=75),
+            dict(base, filed="2025-06-01", val=80),
+        ]
         payload = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": rows}}}}}
         index = sources.index_facts(payload, "2025-05-31", {"a"})
         parts = sources.select_components(index, "sales", start, end, 1)

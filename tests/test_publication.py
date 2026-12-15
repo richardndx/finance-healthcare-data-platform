@@ -8,8 +8,8 @@ from pathlib import Path
 
 import psycopg
 
-import facility
 import pipeline
+from warehouse import facility
 
 
 @unittest.skipUnless(
@@ -55,6 +55,7 @@ class WarehouseTests(unittest.TestCase):
     def test_target_rollback(self):
         import subprocess
         import sys
+
         import target
 
         with (
@@ -79,7 +80,7 @@ class WarehouseTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(pipeline.ROOT / "src/publish.py"),
+                    str(pipeline.ROOT / "src/warehouse/publish.py"),
                     "target",
                     str(path / "changed.csv"),
                     "--inject",

@@ -9,16 +9,16 @@ from tempfile import TemporaryDirectory
 
 from dotenv import load_dotenv
 
-import facility
-import sources
 import target
+from ingestion import sources
+from warehouse import facility
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def demo_rows():
     rows = []
-    for r in target.read(ROOT / "examples/hospital_demo.csv"):
+    for r in target.read(ROOT / "data/fixtures/hospital_demo.csv"):
         rows.append(
             dict(
                 year=r["Year"],
@@ -104,7 +104,13 @@ def certify_target(directory, adjustments, cutoff):
         check=True,
     )
     subprocess.run(
-        [sys.executable, str(ROOT / "src/publish.py"), "target", str(approved)], check=True
+        [
+            sys.executable,
+            str(ROOT / "src/warehouse/publish.py"),
+            "target",
+            str(approved),
+        ],
+        check=True,
     )
 
 
@@ -135,18 +141,20 @@ def main():
         with TemporaryDirectory() as tmp:
             out = Path(tmp) / "release"
             sources.sec_draft(
-                ROOT / "inputs/quarter_controls.csv",
+                ROOT / "data/controls/quarter_controls.csv",
                 "2026-12-09",
                 out,
-                ROOT / "evidence/target_sec",
+                ROOT / "data/raw/target_sec",
             )
-            certify_target(out, ROOT / "inputs/target_adjustments.csv", "2026-12-09")
+            certify_target(
+                out, ROOT / "data/controls/target_adjustments.csv", "2026-12-09"
+            )
     elif opts.command == "albany":
         import gzip
 
         rows = json.loads(
             gzip.decompress(
-                (ROOT / "evidence/albany_memorial_source.json.gz").read_bytes()
+                (ROOT / "data/raw/albany_memorial_source.json.gz").read_bytes()
             )
         )
         if facility.ingest(rows, "4", 2016) == "held":
@@ -159,8 +167,9 @@ def main():
                 rows.extend(sources.sparcs(session, opts.facility, year))
             if sources.sparcs_revision(session) != version:
                 raise RuntimeError("SPARCS changed while paging; retry the acquisition")
-        from archive import archive
         from datetime import date
+
+        from ingestion.archive import archive
 
         archive(
             "ny/sparcs",

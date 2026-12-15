@@ -25,7 +25,7 @@ services:
       SEC_USER_AGENT: ${SEC_USER_AGENT:-}
       SODA_TOKEN: ${SODA_TOKEN:-}
     volumes:
-      - ./inputs:/app/inputs:ro
+      - ./data/controls:/app/data/controls:ro
       - ./work:/app/work
       - ./raw:/app/raw
     command: ["sh","-ec","python src/pipeline.py albany && python src/pipeline.py target-eight && dbt build --project-dir dbt --profiles-dir dbt"]

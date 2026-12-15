@@ -6,5 +6,5 @@ dbt/profiles.yml
 dbt/.user.yml
 dbt/target
 dbt/logs
-raw
+/raw
 work

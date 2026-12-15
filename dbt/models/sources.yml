@@ -6,17 +6,13 @@ sources:
       - name: target_metrics
       - name: hospital_bridge
       - name: hospital_releases
-  - name: raw
-    schema: raw
-    tables:
-      - name: sparcs_batches
   - name: curated
     schema: curated
     tables:
       - name: sparcs_groups
 models:
   - name: finance_contract
-    description: 'Thin documented interface to approved quarterly data; no duplicate calculation.'
+    description: 'One approved row per Target fiscal quarter. Margin values are fractions, changes are basis points.'
     columns:
       - name: fiscal_quarter_key
         data_tests: [unique, not_null]

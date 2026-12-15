@@ -1,14 +1,14 @@
 """Fetch Socrata records and preserve SEC filing provenance."""
 
-from collections import defaultdict
-from datetime import date, timedelta
-from decimal import Decimal
 import os
 import re
 import time
+from collections import defaultdict
+from datetime import date, timedelta
+from decimal import Decimal
 
-from lxml import etree
 import requests
+from lxml import etree
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -117,8 +117,11 @@ def index_facts(payload, cutoff, filings):
         spans = defaultdict(list)
         for tag in tags:
             for fact in gaap.get(tag, {}).get("units", {}).get("USD", []):
-                if (fact.get("accn") in filings and fact.get("start")
-                        and fact["filed"] <= cutoff):
+                if (
+                    fact.get("accn") in filings
+                    and fact.get("start")
+                    and fact["filed"] <= cutoff
+                ):
                     spans[fact["start"], fact["end"]].append(dict(fact, tag=tag))
         index[metric] = dict(spans)
     return index
@@ -157,8 +160,9 @@ def select_components(index, metric, start, end, quarter):
 def sec_draft(controls_csv, cutoff, directory, snapshot=None):
     """Quarter controls come from a separate statement/earnings release in USD."""
     import json
-    import target
     from pathlib import Path
+
+    import target
 
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -182,8 +186,8 @@ def sec_draft(controls_csv, cutoff, directory, snapshot=None):
         (directory / name).write_bytes(data)
         return data
 
-    from sec_state import companyfacts
-    from archive import archive
+    from ingestion.archive import archive
+    from ingestion.sec_state import companyfacts
 
     index = json.loads(download(f"{SEC}/submissions/CIK{CIK}.json", "submissions.json"))
     recent = index["filings"]["recent"]
