@@ -2,7 +2,7 @@
 .venv/
 .dbtvenv/
 __pycache__/
-raw/
+/raw/
 work/
 dbt/profiles.yml
 dbt/target/

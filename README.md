@@ -1,54 +1,81 @@
-# Financial & Healthcare Data Platform
+# Financial and healthcare reporting
 
-**Python · PostgreSQL · dbt · Docker Compose · GitHub Actions · Power BI**
+Which gains belong in next year’s budget? These two independent case studies use public records to separate recurring performance from a one-time refund and changes in the patients a hospital served.
 
-How much of a favorable change belongs in next year’s budget? This pipeline reconciles Target’s SEC filings and Albany Memorial’s inpatient cost records to separate changes in operating performance from refunds and shifts in the patient population.
+| Planning review | Evidence | Recommendation |
+|---|---|---|
+| [Target gross margin](docs/Target_margin_memo.md) | 8 quarters, 30 signed components from 5 SEC filings | Exclude the $301M refund and test how much of the remaining gain could persist. |
+| [Albany Memorial inpatient costs](docs/Hospital_decision_memo.md) | 829 SPARCS records, 5,029 discharges, 522 diagnosis and severity groups | Compare the same groups in both years before setting a savings target. |
 
-[Interactive dashboard](bi/Finance_Dashboard.html) · [Power BI project](bi/Finance.pbip) · [Decision briefs](evidence/Finance_BI_Case_Studies.pdf) · [Verification record](evidence/Verification.md)
+The [Python pipeline](src/pipeline.py) validates each release in PostgreSQL before seven [dbt views](dbt/models/) serve the reports. [Release checks](tests/test_publication.py) simulate failures and confirm that prior results stay available.
 
-## Target margin forecast
+[Decision briefs (PDF)](docs/Finance_BI_Case_Studies.pdf) · [Planning workbook](docs/Planning.xlsx) · [Power BI project](bi/Finance.pbip) · [Reconciliation checks](docs/Verification.md)
 
-**Exclude the $301M tariff refund from the recurring forecast.** It contributed 111 basis points to Q3 FY2026 gross margin. After removing it, margin still rose 117 basis points year over year. If half that improvement persists, gross profit would increase by **$5.87M per $1B of comparable sales**. Check the next quarter’s merchandising disclosures before adopting that scenario.
+## Target | Set the gross margin baseline
 
-[Margin memo](evidence/Target_margin_memo.md) · [Excel scenarios](docs/Planning.xlsx) · [Eight reconciled quarters](evidence/target_eight_quarters.csv) · [SEC sources](evidence/target_sec/source_manifest.json)
+**Leave the $301 million tariff refund out of the recurring forecast.** It accounted for 111 basis points of Target’s Q3 FY2026 gross margin. After removing it, margin was still 117 basis points above the same quarter last year.
 
-![Target quarterly margins and forecast scenarios](bi/Target_preview.png)
+For every $1 billion of assumed sales, the workbook models **$0, $5.87 million or $11.74 million** in additional gross profit if 0%, 50% or 100% of the adjusted gain persists. Check the next quarter’s merchandising disclosures before adopting that assumption.
 
-## Albany Memorial inpatient costs
+[Read the margin memo](docs/Target_margin_memo.md) · [Review eight quarters](data/exports/target_eight_quarters.csv) · [Trace the SEC filings](data/raw/target_sec/source_manifest.json)
 
-**Review heart failure and septicemia before setting a savings target.** Estimated inpatient costs fell $3.08M from 2016 to 2017 across 5,029 discharges. Changes in which diagnosis and severity groups appeared accounted for $859K of the decline. Among comparable groups, lower unit costs explained $1.52M, including about **$426K** from those two diagnoses. Check coding, cost reporting and service patterns with cost accounting.
+<details>
+<summary>View the margin and forecast dashboard</summary>
 
-[Cost memo](evidence/Hospital_decision_memo.md) · [Reconciliation across 522 groups](evidence/albany_memorial_bridge.csv)
+![Target quarterly margins and planning scenarios](docs/images/Target_preview.png)
 
-![Albany Memorial cost changes by volume, case mix, unit cost and group coverage](bi/Albany_preview.png)
+</details>
 
-## Architecture
+## Albany Memorial | Assess a proposed savings target
 
-| Layer | Responsibility |
-|---|---|
-| [Python](src/pipeline.py) | Load SEC and NY SPARCS archives, fingerprint inputs with SHA-256 and quarantine invalid rows. |
-| [PostgreSQL](sql/) | Reconcile [Target financial statements](sql/target/) and [hospital costs](sql/hospital/) independently. Failed releases leave the last approved data available. |
-| [dbt](dbt/) | Build seven reporting views, track facility names with a snapshot and test reconciliations. |
-| [Power BI](bi/) | Report approved snapshots by quarter, diagnosis and severity. |
+**Investigate heart failure and septicemia before budgeting for repeat savings.** Estimated inpatient costs fell $3.08 million from 2016 to 2017. Groups that appeared in only one year moved costs by $6.06 million in both directions combined. Their net effect was an $859,000 decline.
 
-[Continuous integration](.github/workflows/ci.yml) checks Python, PostgreSQL and dbt, including simulated failures. Separate workflows handle [hospital backfills](.github/workflows/hospital-backfill.yml) and [lineage documentation](.github/workflows/docs.yml).
+Within comparable diagnosis and severity groups, lower costs per discharge accounted for $1.52 million. Heart failure and septicemia together accounted for about $426,000 of that amount. Cost accounting should check whether coding, service patterns or cost reporting changed.
 
-## Run locally
+[Read the cost memo](docs/Hospital_decision_memo.md) · [Inspect all 522 diagnosis and severity groups](data/exports/albany_memorial_bridge.csv)
 
-From the repository root, use Docker Compose to start PostgreSQL, replay both archived datasets and build the dbt models. No cloud credentials are required.
+<details>
+<summary>View the inpatient cost dashboard</summary>
+
+![Albany Memorial cost changes by volume, mix, unit cost and coverage](docs/images/Albany_preview.png)
+
+</details>
+
+## How the numbers reach the reports
+
+1. [Python](src/pipeline.py) reads archived SEC filings and New York SPARCS records. The Target review checks filing components against [quarterly controls](data/controls/). The hospital review checks each row and records exceptions.
+2. [PostgreSQL](src/warehouse/) checks each candidate before publication. For Albany, SQL and Python independently calculate four cost effects for every diagnosis and severity pair. If a check fails, the prior approved release stays available.
+3. [dbt](dbt/models/) reads approved results, builds reporting views and flags unusual changes in cost ratios and discharge counts. Start with [finance_review](dbt/models/marts/finance_review.sql) or [fct_hospital_cost_bridge](dbt/models/marts/fct_hospital_cost_bridge.sql).
+
+The [Power BI project](bi/) contains a snapshot. Open Finance.pbip with both sibling folders in Power BI Desktop. The previews above come from the [browser report](docs/Finance_Dashboard.html), which you can download and open locally. Rebuilding the warehouse leaves these snapshots unchanged.
+
+## Reproduce both reviews
+
+Run from the repository root with Docker Compose. The included archives are sufficient for both reviews.
 
 ```sh
 docker compose up --build -d
 docker compose logs -f pipeline
 ```
 
-After the pipeline exits successfully, connect to PostgreSQL at `127.0.0.1:55432` using the [local settings](docker-compose.yml). Open the downloaded HTML dashboard locally or open `bi/Finance.pbip` in Power BI Desktop with its sibling folders intact.
+After the pipeline exits successfully, compare the archived release with both exports and the saved Excel scenarios. This read-only check is specific to the included reporting periods.
 
 ```sh
-# Replay Target or refresh Albany from NY SPARCS
-docker compose run --rm pipeline python src/pipeline.py target-eight
-docker compose run --rm pipeline python src/pipeline.py hospital --facility 4 --prior-year 2016
-
-# Stop services and retain the warehouse volume
-docker compose down
+docker compose run --rm pipeline python tests/check_reports.py
 ```
+
+To inspect the results directly, connect to PostgreSQL at `127.0.0.1:55432` using the [local settings](docker-compose.yml). Check the values against the [saved exports](data/exports/).
+
+```sql
+select fiscal_year, quarter, adjustment_bps, ex_current_adjustment_yoy_bps
+from dbt_demo.finance_review
+where fiscal_year = 2026 and quarter = 3;
+
+select count(*) as groups, sum(change) as estimated_cost_change
+from dbt_demo.fct_hospital_cost_bridge
+where facility = '4' and prior_year = 2016;
+```
+
+Expect 522 groups and a change of −$3,079,306.57 for Albany. Run `docker compose down` to stop the services and retain the database volume.
+
+[Release checks and refresh commands](docs/Verification.md) · [Automated tests](.github/workflows/ci.yml) · [Hospital backfill](.github/workflows/hospital-backfill.yml)

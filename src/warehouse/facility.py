@@ -8,15 +8,11 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from jinja2 import Environment, StrictUndefined
-
 import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, ValidationError
 
 from hospital import bridge
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 class Group(BaseModel):
@@ -102,16 +98,7 @@ def ingest(rows, facility, year, inject=False):
             if not conn.execute(
                 "select to_regclass('audit.hospital_schema_v1')"
             ).fetchone()[0]:
-                for filename in ("schema.sql", "bridge.sql"):
-                    ddl = (ROOT / "sql/hospital" / filename).read_text()
-                    if filename == "bridge.sql":
-                        macro = (ROOT / "dbt/macros/bridge_query.sql").read_text()
-                        ddl = (
-                            Environment(undefined=StrictUndefined)
-                            .from_string(macro + ddl)
-                            .render()
-                        )
-                    conn.execute(ddl)
+                conn.execute(Path(__file__).with_name("hospital.sql").read_text())
                 conn.execute(
                     "create table audit.hospital_schema_v1(installed_at timestamptz default now())"
                 )

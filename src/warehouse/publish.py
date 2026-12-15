@@ -1,12 +1,17 @@
 """Validate and atomically publish one Target release in PostgreSQL."""
 
-import argparse, csv, os, hashlib, json
+import argparse
+import csv
+import hashlib
+import json
+import os
 from pathlib import Path
-import psycopg
-from psycopg import sql
-from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parents[1]
+import psycopg
+from dotenv import load_dotenv
+from psycopg import sql
+
+ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
 
@@ -53,7 +58,7 @@ def main():
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         with conn.cursor() as c:
             c.execute("SELECT pg_advisory_xact_lock(771212)")
-            c.execute((ROOT / "sql/target/setup.sql").read_text())
+            c.execute((Path(__file__).with_name("target_schema.sql")).read_text())
             if len(a.files) != 1:
                 raise ValueError("Use one complete reviewed Target candidate")
             path = Path(a.files[0])
@@ -94,7 +99,7 @@ def main():
                 raise ValueError("Use a separate database for synthetic Target demos")
             if n != approval["rows"]:
                 raise ValueError("Approved row count mismatch")
-            c.execute((ROOT / "sql/target/target_model.sql").read_text())
+            c.execute((Path(__file__).with_name("target_metrics.sql")).read_text())
             views = ["target_metrics"]
             bad = c.execute(
                 "SELECT count(*) FROM work.target WHERE period_end<period_start OR cutoff<period_end"
