@@ -20,6 +20,12 @@ The PostgreSQL and dbt checks ran directly in a disposable database. The recorde
 
 Albany batch SHA-256: 2ece8ccdfa11ec429374c5c7cf97d3607de9d023415d7a579dc7b5e68f3cb5f1. This hash includes the facility, prior year and canonically ordered payload.
 
+## Archived reporting checks
+
+After dbt builds the views, [check_reports.py](../tests/check_reports.py) reads one consistent PostgreSQL snapshot. It matches both CSV exports by business key, checks the signs of the quarterly filing components, compares the workbook’s cached scenario values within a cent, and reconciles SPARCS discharges and costs by year. It also reports cost-to-charge ratios and separates gross from net changes in group coverage.
+
+Use the [local replay instructions](../README.md) on a clean warehouse. The check compares against a fixed historical release. For a mismatch, inspect the affected key and field, confirm the release ID and review any source revision before replacing an export. The check reads the saved Excel values without recalculating formulas.
+
 ## Check a refresh
 
 The archived replay matched all 14 exported fields for each of the [eight Target quarters](../data/exports/target_eight_quarters.csv) and [522 Albany groups](../data/exports/albany_memorial_bridge.csv). Compare by fiscal quarter for Target and by diagnosis and severity within the same facility and year pair for Albany.
