@@ -50,6 +50,35 @@
             "name": "Unit cost change",
             "expression": "CALCULATE([Cost change], Hospital[Effect] = \"Unit cost\")",
             "formatString": "$#,0;($#,0);$0"
+          },
+          {
+            "name": "Coverage change",
+            "expression": "CALCULATE([Cost change], Hospital[Effect] = \"Entry / exit\")",
+            "formatString": "$#,0;($#,0);$0"
+          },
+          {
+            "name": "Total in millions",
+            "expression": "DIVIDE([Cost change], 1000000)",
+            "formatString": "$0.00\"M\";-$0.00\"M\";$0"
+          },
+          {
+            "name": "Unit effect in millions",
+            "expression": "DIVIDE([Unit cost change], 1000000)",
+            "formatString": "$0.00\"M\";-$0.00\"M\";$0"
+          },
+          {
+            "name": "Coverage in thousands",
+            "expression": "DIVIDE([Coverage change], 1000)",
+            "formatString": "$#,0\"K\";-$#,0\"K\";$0"
+          },
+          {
+            "name": "Unit cost highlight",
+            "expression": "IF(ABS([Unit cost change]) >= 100000, \"#D7EDE9\", \"#FFFFFF\")"
+          },
+          {
+            "name": "Groups shown",
+            "expression": "COUNTROWS(SUMMARIZE(Hospital, Hospital[Diagnosis], Hospital[Severity]))",
+            "formatString": "#,0"
           }
         ],
         "partitions": [
@@ -113,6 +142,36 @@
             "name": "Refund in USD",
             "expression": "SUM(Target[Refund])",
             "formatString": "$#,0;($#,0);$0"
+          },
+          {
+            "name": "Q3 gross margin",
+            "expression": "CALCULATE([Reported GM], REMOVEFILTERS(Target), Target[Quarter] = \"FY2026 Q3\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Q3 adjusted margin",
+            "expression": "CALCULATE([Ex-refund GM], REMOVEFILTERS(Target), Target[Quarter] = \"FY2026 Q3\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Refund impact",
+            "expression": "([Q3 gross margin] - [Q3 adjusted margin]) * 10000",
+            "formatString": "0\" bps\""
+          },
+          {
+            "name": "Adjusted change YoY",
+            "expression": "([Q3 adjusted margin] - CALCULATE([Reported GM], REMOVEFILTERS(Target), Target[Quarter] = \"FY2025 Q3\")) * 10000",
+            "formatString": "+0\" bps\";-0\" bps\";0\" bps\""
+          },
+          {
+            "name": "Sales in USD",
+            "expression": "SUM(Target[Sales])",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Gross profit in USD",
+            "expression": "SUM(Target[Sales]) - SUM(Target[Cost])",
+            "formatString": "$#,0"
           }
         ],
         "partitions": [
@@ -140,7 +199,8 @@
             "name": "Persistence",
             "dataType": "string",
             "sourceColumn": "Persistence",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "sortByColumn": "Fraction"
           },
           {
             "name": "Fraction",
@@ -152,8 +212,13 @@
         "measures": [
           {
             "name": "Scenario gross profit",
-            "expression": "VAR Recent = CALCULATE([Ex-refund GM],REMOVEFILTERS(Target),Target[Quarter]=\"FY2026 Q3\") VAR PriorGM = CALCULATE([Reported GM],REMOVEFILTERS(Target),Target[Quarter]=\"FY2025 Q3\") RETURN (Recent-PriorGM)*1000000000*SELECTEDVALUE(Scenario[Fraction],0.5)",
+            "expression": "[Adjusted change YoY] / 10000 * 1000000000 * SELECTEDVALUE(Scenario[Fraction], 0.5)",
             "formatString": "$#,0;($#,0);$0"
+          },
+          {
+            "name": "Scenario in millions",
+            "expression": "DIVIDE([Scenario gross profit], 1000000)",
+            "formatString": "$0.00\"M\";-$0.00\"M\";$0.00\"M\""
           }
         ],
         "partitions": [
