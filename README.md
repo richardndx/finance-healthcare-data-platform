@@ -1,19 +1,21 @@
 # Financial & Healthcare Data Platform
 
+| Planning decision | [Target · Gross margin](docs/Target_margin_review.md) | [Albany Memorial · Inpatient costs](docs/Hospital_cost_review.md) |
+| --- | --- | --- |
+| **Business question** | Did Q3 FY2026 gross margin improve without the tariff refund? | How much of the 2016–2017 cost decline came from lower costs per discharge? |
+| **Answer** | Excluding the $301M refund, gross margin rose **117 basis points** year over year. The refund itself added 111 basis points to reported margin. | Lower unit costs within matched diagnosis and severity groups accounted for **$1.52M (49%)** of the $3.08M estimated decline. |
+| **Recommendation** | Keep the refund out of the forecast. If half the remaining gain persists, gross profit rises by **$5.87M per $1B of sales**. | Before budgeting for repeat savings, check coding and service changes for heart failure and septicemia. Together they explain **$426K** of the unit cost decline. |
+| **Power BI** | [![Target gross margin and the 50% planning scenario](docs/images/Target_PowerBI.webp)](docs/images/Target_PowerBI.webp) | [![Albany Memorial cost breakdown and diagnosis-level changes](docs/images/Albany_PowerBI.webp)](docs/images/Albany_PowerBI.webp) |
+
+Select either screenshot to enlarge it. The [Power BI project](bi/Finance.pbip) contains a saved snapshot. Open it in Power BI Desktop and select **Home → Refresh** to load the embedded data.
+
+[Excel scenarios](docs/reports/Margin_Planning.xlsx) · [Decision briefs](docs/reports/Financial_Analysis.pdf) · [Browser report](docs/reports/Finance_Dashboard.html) · [15 Python tests + 7 dbt tests](https://github.com/richardndx/finance-healthcare-data-platform/actions/runs/49649151152)
+
+## Architecture
+
 I built a Python and PostgreSQL pipeline to reconcile SEC filings and New York SPARCS hospital records. Seven dbt views provide approved figures for reporting and flag unusual changes in costs and discharge volumes.
 
 **Python · SQL · PostgreSQL · dbt · Docker · GitHub Actions · Power BI · Excel**
-
-[Power BI project](bi/Finance.pbip) · [Excel scenarios](docs/reports/Margin_Planning.xlsx) · [Decision briefs](docs/reports/Financial_Analysis.pdf) · [15 Python tests + 7 dbt tests](https://github.com/richardndx/finance-healthcare-data-platform/actions/runs/49649151152)
-
-| [Target · Gross margin](docs/Target_margin_review.md) | [Albany Memorial · Inpatient costs](docs/Hospital_cost_review.md) |
-| --- | --- |
-| **117 basis points of improvement** remained after removing a $301M tariff refund from Q3 FY2026. Exclude the refund from next year’s baseline. | Estimated costs **fell $3.08M** in 2017. Groups present in only one year accounted for $859K of the decline. Compare matched groups before setting a savings target. |
-| [![Target margin trends and forecast scenarios](docs/images/Target_preview.png)](docs/images/Target_preview.png) | [![Albany cost changes by volume, mix, unit cost and coverage](docs/images/Albany_preview.png)](docs/images/Albany_preview.png) |
-
-*Select either image to enlarge the [browser report](docs/reports/Finance_Dashboard.html) preview. The [Power BI model](bi/Finance.SemanticModel/model.bim) uses a saved snapshot.*
-
-## Architecture
 
 ```mermaid
 flowchart LR
