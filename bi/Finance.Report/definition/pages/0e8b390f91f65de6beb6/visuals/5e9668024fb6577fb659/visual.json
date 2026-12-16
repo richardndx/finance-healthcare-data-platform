@@ -1,13 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "5e9668024fb6577fb659",
   "position": {
-    "x": 642,
-    "y": 560,
-    "z": 1202,
-    "width": 626,
-    "height": 139,
-    "tabOrder": 1202
+    "x": 820,
+    "y": 580,
+    "z": 5805,
+    "width": 444,
+    "height": 124,
+    "tabOrder": 5805
   },
   "visual": {
     "visualType": "card",
@@ -23,17 +22,48 @@
                       "Entity": "Scenario"
                     }
                   },
-                  "Property": "Scenario gross profit"
+                  "Property": "Scenario in millions"
                 }
               },
-              "queryRef": "Scenario.Scenario gross profit",
-              "nativeQueryRef": "Scenario gross profit"
+              "queryRef": "Scenario.Scenario in millions",
+              "nativeQueryRef": "Scenario in millions"
             }
           ]
         }
       }
     },
     "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.0D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -47,7 +77,92 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gross profit sensitivity per $1B sales'"
+                  "Value": "'Added gross profit per $1B of sales'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12.0D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#172B3A'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#087F75'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "29.0D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.0D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -55,5 +170,6 @@
         }
       ]
     }
-  }
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json"
 }
