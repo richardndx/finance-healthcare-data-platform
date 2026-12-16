@@ -13,32 +13,42 @@ Select either screenshot to enlarge it. The [Power BI project](bi/Finance.pbip) 
 
 ## Architecture
 
-I built a Python and PostgreSQL pipeline to reconcile SEC filings and New York SPARCS hospital records. Seven dbt views provide approved figures for reporting and flag unusual changes in costs and discharge volumes.
+[Run it locally](#reproduce-both-reviews)
 
-**Python · SQL · PostgreSQL · dbt · Docker · GitHub Actions · Power BI · Excel**
+The default [Docker Compose run](docker-compose.yml) replays two archived datasets. [Python](src/pipeline.py) prepares each release. [Warehouse SQL](src/warehouse/) checks the figures inside PostgreSQL before publication. [dbt](dbt/models/) then builds seven views for reporting and alerts.
 
 ```mermaid
 flowchart LR
-    SEC["SEC filings"] --> P["Python validation"]
-    NY["NY SPARCS"] --> P
-    P --> DB[("PostgreSQL")]
-    DB -->|Approved| V["dbt views"]
-    DB -->|Held| Q["Audit exceptions"]
-    V --> R["Reporting snapshots"]
-    V --> A["Cost and volume alerts"]
+    SEC["SEC filings and controls"] --> T["Reconcile quarters"]
+    NY["NY SPARCS records"] --> H["Validate hospital groups"]
+    T --> P{"Release checks pass?"}
+    H --> P
+    P -->|Yes| A["Publish in PostgreSQL"]
+    P -->|No| K["Keep previous release"]
+    A --> V["dbt views"]
+    V --> C["Compare with saved reports"]
+    V --> M["Cost and volume alerts"]
 ```
 
-**Failed loads.** The [hospital loader](src/warehouse/facility.py) quarantines invalid rows and holds the batch. The [publication tests](tests/test_publication.py) replay a batch and inject failures to verify that the prior approved figures stay available.
+Each dataset publishes independently. A failed release leaves its previous figures available. The [report check](tests/check_reports.py) compares the rebuilt views with saved CSVs and Excel values. Power BI loads its own embedded snapshot separately.
 
 ## From source records to reporting views
 
-![dbt Docs showing approved sources, staging models, facility name history, reporting views, alerts and tests](docs/images/dbt_lineage.png)
+| Workflow | Before publication | After publication |
+| --- | --- | --- |
+| Target | Python matches 30 filing components to eight quarters. PostgreSQL calculates margins with and without refunds. | [finance_contract](dbt/models/staging/finance_contract.sql) reads approved quarters. [finance_review](dbt/models/marts/finance_review.sql) adds gross profit in dollars. |
+| Albany Memorial | Python and SQL independently calculate the cost change for 522 diagnosis and severity pairs. The [loader](src/warehouse/facility.py) compares the results and holds batches with invalid rows. | [stg_hospital_bridge](dbt/models/staging/stg_hospital_bridge.sql) reads approved groups. [fct_hospital_cost_bridge](dbt/models/marts/fct_hospital_cost_bridge.sql) adds the difference between current and prior costs. |
 
-| Follow the data | What the code checks |
-| --- | --- |
-| [SEC components](data/exports/target_review.csv) → [Margin model](dbt/models/marts/finance_review.sql) | Reconcile 30 signed components from five filings across eight quarters. Derive Q4 by subtracting nine-month figures from annual results. |
-| [Hospital SQL](src/warehouse/hospital.sql) → [Cost model](dbt/models/marts/fct_hospital_cost_bridge.sql) | Check 829 SPARCS records covering 5,029 discharges. Compare SQL and Python calculations for volume, mix, unit cost and coverage across 522 groups. |
-| [Facility metadata](dbt/models/intermediate/facility_year_metadata.sql) → [dbt snapshot](dbt/snapshots/facility_names.sql) | Retain previous facility names when the source changes. |
+<details>
+<summary>Trace one figure · Target’s $994M refund in Q2 FY2026</summary>
+
+The [adjustments file](data/controls/target_adjustments.csv) records the refund. [Python](src/target.py) matches it to the quarter. [PostgreSQL](src/warehouse/target_metrics.sql) subtracts it from $8.936B in reported gross profit before dividing by $26.539B in sales. Gross margin falls from **33.67% to 29.93%** in the adjusted calculation.
+
+[View the eight reconciled quarters](data/exports/target_eight_quarters.csv).
+
+</details>
+
+![dbt Docs showing approved sources, staging models, facility name history, reporting views, alerts and tests](docs/images/dbt_lineage.png)
 
 ## Release checks
 
